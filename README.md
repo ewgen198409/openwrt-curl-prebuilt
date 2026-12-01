@@ -1,4 +1,4 @@
-<h1 align="center">openwrt-24.10 CURL HTTP/3 prebuilt packages</h1>
+<h1 align="center">OpenWrt 24.10 / 25.12 CURL HTTP/3 prebuilt packages</h1>
 <p align="center">
   <img width="200" src="https://curl.se/logo/curl-logo.svg" />
 </p>
@@ -26,9 +26,17 @@ do not overwrite each other in the release.
 
 On a router (from your PC):
 
+One-liner directly from GitHub (version, OpenWrt tag and architecture are
+detected automatically):
+
 ```sh
-SSHPASS=<password> scripts/install.sh <version> openwrt-24.10 x86_64 root@192.168.1.1
-SSHPASS=<password> scripts/install.sh <version> openwrt-25.12 mipsel_24kc root@192.168.1.101
+SSHPASS=<password> curl -fsSL https://raw.githubusercontent.com/ewgen198409/openwrt-curl-prebuilt/main/scripts/install.sh | sh -s -- root@192.168.1.1
+```
+
+With explicit overrides:
+
+```sh
+SSHPASS=<password> scripts/install.sh root@192.168.1.1 8.23.0 openwrt-24.10 x86_64
 ```
 
 The script downloads the release archive, installs the dependency packages
