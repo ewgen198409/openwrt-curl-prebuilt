@@ -29,15 +29,16 @@ On a router (from your PC):
 One-liner directly from GitHub (version, OpenWrt tag and architecture are
 detected automatically):
 
+On the router itself, one command (architecture, OpenWrt version and release version are detected automatically):
+
 ```sh
-export SSHPASS=<password>
-curl -fsSL https://raw.githubusercontent.com/ewgen198409/openwrt-curl-prebuilt/main/scripts/install.sh | sh -s -- root@192.168.1.1
+wget -O /tmp/curl-h3-install.sh https://raw.githubusercontent.com/ewgen198409/openwrt-curl-prebuilt/main/scripts/install.sh && sh /tmp/curl-h3-install.sh
 ```
 
 With explicit overrides:
 
 ```sh
-SSHPASS=<password> scripts/install.sh root@192.168.1.1 8.23.0 openwrt-24.10 x86_64
+sh /tmp/curl-h3-install.sh 8.23.0 openwrt-24.10 x86_64
 ```
 
 The script downloads the release archive, installs the dependency packages
