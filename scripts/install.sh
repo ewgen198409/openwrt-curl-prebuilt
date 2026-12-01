@@ -135,7 +135,8 @@ info 'Archive unpacked'
 
 step 'Installing packages'
 if [ "$PKG_TYPE" = 'apk' ]; then
-	apk add --allow-untrusted "$PKG_DIR"/*.apk >/dev/null
+	apk add --allow-untrusted --force-non-repository --force-reinstall \
+		--force-overwrite "$PKG_DIR"/*.apk >/dev/null
 else
 	# opkg: install dependencies from local IPKs first.
 	DEPS=''
