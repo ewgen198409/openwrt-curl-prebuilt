@@ -69,9 +69,9 @@ step() {
 }
 
 if command -v sshpass >/dev/null 2>&1 && [ -n "${SSHPASS:-}" ]; then
-	SSH='sshpass -e ssh -o StrictHostKeyChecking=no'
+	SSH='sshpass -e ssh -o StrictHostKeyChecking=no -n'
 else
-	SSH='ssh -o StrictHostKeyChecking=no'
+	SSH='ssh -o StrictHostKeyChecking=no -n'
 fi
 
 ssh_cmd() {
