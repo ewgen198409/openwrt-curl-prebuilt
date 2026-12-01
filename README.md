@@ -8,6 +8,35 @@
 
 -----------
 
+## Build matrix
+
+CI builds the same curl/QUIC package set for two OpenWrt branches:
+
+- `openwrt-24.10` — opkg packages (`.ipk`);
+- `openwrt-25.12` — apk packages (`.apk`).
+
+Package sources (`curl`, `ngtcp2`, `nghttp2`, `nghttp3`, `openssl`) are taken
+from `openwrt-25.12` for **both** branches: OpenSSL 3.0.x from 24.10 has no
+QUIC API, while OpenSSL 3.5.x provides QUIC API v2 required by curl.
+
+Artifacts are named `curl-<version>-<tag>-<arch>.tar.gz`, so 24.10 and 25.12
+do not overwrite each other in the release.
+
+## Install
+
+On a router (from your PC):
+
+```sh
+SSHPASS=<password> scripts/install.sh <version> openwrt-24.10 x86_64 root@192.168.1.1
+SSHPASS=<password> scripts/install.sh <version> openwrt-25.12 mipsel_24kc root@192.168.1.101
+```
+
+The script downloads the release archive, installs the dependency packages
+and verifies `curl -V` contains `ngtcp2`. For opkg it also copies the freshly
+built `curl` and `libcurl.so.4.8.0` directly, because opkg otherwise resolves
+the official package of the same version without HTTP/3. The previous
+`/usr/bin/curl` is kept as `/usr/bin/curl.bak-http3`.
+
 ## package source
 
 - **curl:** [https://github.com/openwrt/packages](https://github.com/openwrt/packages/tree/openwrt-24.10/net/curl)

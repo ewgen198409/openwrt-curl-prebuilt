@@ -7,6 +7,9 @@ on:
   repository_dispatch:
     types: build
 
+permissions:
+  contents: write
+
 jobs:
   build:
     if: github.event.repository.owner.id == github.event.sender.id
@@ -19,7 +22,11 @@ jobs:
           - aarch64_cortex-a53
           - mipsel_24kc
           - x86_64
+        # 24.10 uses opkg, 25.12 uses apk. Package sources are taken from
+        # openwrt-25.12 for both: the 24.10 openssl (3.0.x) has no QUIC API,
+        # while openssl 3.5.x from 25.12 provides QUIC API v2 needed by curl.
         tag:
+          - openwrt-24.10
           - openwrt-25.12
 
     steps:
@@ -29,10 +36,9 @@ jobs:
 
       - name: Download Source
         run: |
-          # curl
+          # Use 25.12 package sources for both SDK tags (see matrix comment).
           git clone https://github.com/openwrt/packages -b openwrt-25.12 --depth=1
           mv packages/net/curl curl
-          # depends
           mv packages/libs/ngtcp2 ngtcp2
           mv packages/libs/nghttp2 nghttp2
           mv packages/libs/nghttp3 nghttp3
@@ -43,7 +49,7 @@ jobs:
           # version
           curl_version=$(grep -Po '(?<=PKG_VERSION:=).*' curl/Makefile)
           echo "curl_version=$curl_version" >> "$GITHUB_ENV"
-          # openssl quic
+          # openssl with QUIC API v2
           git clone https://github.com/openwrt/openwrt -b openwrt-25.12 --depth=1
           cp -a openwrt/package/libs/openssl openssl
           rm -rf openwrt
@@ -59,7 +65,8 @@ jobs:
 
       - name: Create compress files
         run: |
-          tar -zcvf curl-${{ env.curl_version }}-${{ matrix.arch }}.tar.gz -C bin/packages/${{ matrix.arch }}/ packages_ci
+          tar -zcvf curl-${{ env.curl_version }}-${{ matrix.tag }}-${{ matrix.arch }}.tar.gz \
+            -C bin/packages/${{ matrix.arch }}/ packages_ci
 
       - name: Release packages
         uses: ncipollo/release-action@v1
@@ -70,4 +77,5 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           allowUpdates: true
           replacesArtifacts: true
-          artifacts: "curl-${{ env.curl_version }}-${{ matrix.arch }}.tar.gz"
+          artifactErrorsFailBuild: true
+          artifacts: "curl-${{ env.curl_version }}-${{ matrix.tag }}-${{ matrix.arch }}.tar.gz"
