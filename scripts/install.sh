@@ -41,7 +41,7 @@ info() { printf '%b\n' "${GREEN}[*]${NC} $*"; }
 warn() { printf '%b\n' "${YELLOW}[!]${NC} $*"; }
 fail() { printf '%b\n' "${RED}[x]${NC} $*" >&2; exit 1; }
 
-TOTAL=7
+TOTAL=8
 STEP=0
 bar() {
 	_p=$1; _msg=$2; _w=28
@@ -181,6 +181,68 @@ if curl -V | grep -q ngtcp2; then
 	line '='
 else
 	fail 'ngtcp2 not found in curl -V'
+fi
+
+step 'Checking OpenSSL and DNS'
+OPENSSL_CHECK_OK=1
+if ! command -v openssl >/dev/null 2>&1 || ! openssl version >"$TMP/openssl-check.out" 2>&1; then
+	OPENSSL_CHECK_OK=0
+	warn 'OpenSSL startup check failed:'
+	[ ! -s "$TMP/openssl-check.out" ] || cat "$TMP/openssl-check.out"
+fi
+
+if command -v host >/dev/null 2>&1; then
+	if ! host -t A google.com 1.1.1.1 >"$TMP/host-check.out" 2>&1; then
+		OPENSSL_CHECK_OK=0
+		warn 'DNS check with host failed:'
+		cat "$TMP/host-check.out"
+	fi
+else
+	warn 'host command not found; skipping DNS utility check'
+fi
+
+if [ "$OPENSSL_CHECK_OK" -eq 0 ]; then
+	warn 'The OpenSSL/DNS checks failed. OpenWrt may have incompatible enabled OpenSSL engines (devcrypto, afalg, padlock).'
+	if [ -f /etc/config/openssl ] && command -v uci >/dev/null 2>&1 \
+		&& [ -x /etc/init.d/openssl ] && [ -t 0 ]; then
+		printf '%s' 'Disable these three engines in /etc/config/openssl and restart OpenSSL? [y/N] '
+		read -r answer || answer=''
+		case "$answer" in
+			y|Y|yes|YES|Yes)
+				OPENSSL_BACKUP="/etc/config/openssl.bak-curl-install-$(date +%Y%m%d-%H%M%S)"
+				if cp -p /etc/config/openssl "$OPENSSL_BACKUP"; then
+					info "Saved OpenSSL config backup: $OPENSSL_BACKUP"
+					uci set openssl.devcrypto.enabled=0
+					uci set openssl.afalg.enabled=0
+					uci set openssl.padlock.enabled=0
+					uci commit openssl
+					/etc/init.d/openssl restart >/dev/null 2>&1 || true
+					if openssl version >"$TMP/openssl-check.out" 2>&1 \
+						&& { ! command -v host >/dev/null 2>&1 \
+							|| host -t A google.com 1.1.1.1 >"$TMP/host-check.out" 2>&1; }; then
+						info 'OpenSSL and DNS checks now pass'
+					else
+						warn 'Checks still fail; restoring the previous OpenSSL config'
+						cp -p "$OPENSSL_BACKUP" /etc/config/openssl
+						uci commit openssl
+						/etc/init.d/openssl restart >/dev/null 2>&1 || true
+						warn "Previous config restored from $OPENSSL_BACKUP"
+						[ ! -s "$TMP/openssl-check.out" ] || cat "$TMP/openssl-check.out"
+						[ ! -s "$TMP/host-check.out" ] || cat "$TMP/host-check.out"
+					fi
+				else
+					warn 'Could not back up /etc/config/openssl; leaving it unchanged'
+				fi
+				;;
+			*)
+				info 'No OpenSSL settings changed'
+				;;
+		esac
+	else
+		info 'Automatic repair is unavailable in this non-interactive or non-UCI environment; no OpenSSL settings changed'
+	fi
+else
+	info 'OpenSSL and DNS checks passed'
 fi
 
 info 'Cleaning up temporary files'
