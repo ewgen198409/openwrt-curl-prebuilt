@@ -30,7 +30,8 @@ One-liner directly from GitHub (version, OpenWrt tag and architecture are
 detected automatically):
 
 ```sh
-SSHPASS=<password> curl -fsSL https://raw.githubusercontent.com/ewgen198409/openwrt-curl-prebuilt/main/scripts/install.sh | sh -s -- root@192.168.1.1
+export SSHPASS=<password>
+curl -fsSL https://raw.githubusercontent.com/ewgen198409/openwrt-curl-prebuilt/main/scripts/install.sh | sh -s -- root@192.168.1.1
 ```
 
 With explicit overrides:
