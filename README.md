@@ -35,6 +35,12 @@ On the router itself, one command (architecture, OpenWrt version and release ver
 wget -O /tmp/curl-h3-install.sh https://raw.githubusercontent.com/ewgen198409/openwrt-curl-prebuilt/main/scripts/install.sh && sh /tmp/curl-h3-install.sh
 ```
 
+The same via `curl`:
+
+```sh
+curl -fsSL -o /tmp/curl-h3-install.sh https://raw.githubusercontent.com/ewgen198409/openwrt-curl-prebuilt/main/scripts/install.sh && sh /tmp/curl-h3-install.sh
+```
+
 With explicit overrides:
 
 ```sh
