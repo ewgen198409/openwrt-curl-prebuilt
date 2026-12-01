@@ -182,3 +182,8 @@ if curl -V | grep -q ngtcp2; then
 else
 	fail 'ngtcp2 not found in curl -V'
 fi
+
+info 'Cleaning up temporary files'
+rm -rf "$TMP"
+rm -f /tmp/curl-h3-install.sh
+exit 0
